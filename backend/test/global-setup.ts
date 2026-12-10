@@ -54,6 +54,7 @@ function applyMigrations() {
     const { stdout, stderr } = error as { stdout?: Buffer; stderr?: Buffer };
     throw new Error(
       `prisma migrate deploy failed for the e2e database:\n${String(stdout ?? '')}${String(stderr ?? '')}`,
+      { cause: error },
     );
   }
 }
