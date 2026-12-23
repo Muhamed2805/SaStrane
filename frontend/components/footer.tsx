@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PRIVACY_PATH, TERMS_PATH } from '@/features/legal/constants';
 import { BrandLogo } from './brand-logo';
 
 const footerGroups = [
@@ -52,8 +53,18 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="site-container py-5 text-xs text-slate-500">
-          © {new Date().getFullYear()} SaStrane. Sva prava zadržana.
+        <div className="site-container flex flex-col gap-3 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+          <span>
+            © {new Date().getFullYear()} SaStrane. Sva prava zadržana.
+          </span>
+          <nav aria-label="Pravne informacije" className="flex gap-5">
+            <Link href={TERMS_PATH} className="hover:text-white">
+              Uslovi korištenja
+            </Link>
+            <Link href={PRIVACY_PATH} className="hover:text-white">
+              Politika privatnosti
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>

@@ -108,7 +108,21 @@ test('registers, handles an invalid code, resends, and verifies the account', as
   await page.getByLabel('Ime i prezime').fill(verifiedUser.fullName);
   await page.getByLabel('Email adresa').fill(email);
   await page.getByLabel('Lozinka', { exact: true }).fill('SigurnaLozinka123!');
-  await page.getByRole('button', { name: 'Kreiraj račun' }).click();
+
+  // The account is made only after the user accepts the terms.
+  const submit = page.getByRole('button', { name: 'Kreiraj račun' });
+  await expect(submit).toBeDisabled();
+  const dialog = page.getByRole('dialog');
+  await expect(
+    dialog.getByRole('link', { name: 'uslove korištenja' }),
+  ).toHaveAttribute('href', '/uslovi');
+  await expect(
+    dialog.getByRole('link', { name: 'politiku privatnosti' }),
+  ).toHaveAttribute('href', '/privatnost');
+  await page
+    .getByRole('checkbox', { name: /Prihvatam uslove korištenja/ })
+    .check();
+  await submit.click();
 
   await expect(
     page.getByRole('heading', { name: 'Potvrdi svoj email' }),
@@ -121,6 +135,7 @@ test('registers, handles an invalid code, resends, and verifies the account', as
     password: 'SigurnaLozinka123!',
     fullName: verifiedUser.fullName,
     role: 'BOTH',
+    acceptTerms: true,
   });
 
   await page.getByLabel('Verifikacijski kod').fill('000000');

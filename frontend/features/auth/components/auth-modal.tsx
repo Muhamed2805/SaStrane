@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/brand-logo';
+import { PRIVACY_PATH, TERMS_PATH } from '@/features/legal/constants';
 import { useAuthStore } from '../store';
 import { ROLE_OPTIONS, type UserRole } from '../roles';
 import { PasswordResetFlow } from './password-reset-flow';
@@ -44,6 +45,7 @@ export function AuthModal() {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<UserRole>('BOTH');
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
   const [resendCooldown, setResendCooldown] = useState(0);
@@ -94,6 +96,7 @@ export function AuthModal() {
     setPassword('');
     setFullName('');
     setRole('BOTH');
+    setAcceptTerms(false);
     setShowPassword(false);
     setVerificationCode('');
     setResendCooldown(0);
@@ -123,6 +126,7 @@ export function AuthModal() {
         password,
         fullName: fullName.trim(),
         role,
+        acceptTerms,
       });
     }
 
@@ -162,7 +166,7 @@ export function AuthModal() {
     !email.trim() ||
     !password ||
     (authModalTab === 'register' &&
-      (fullName.trim().length < 2 || password.length < 8));
+      (fullName.trim().length < 2 || password.length < 8 || !acceptTerms));
 
   const isPasswordResetFlow =
     authModalTab === 'forgot' ||
@@ -526,6 +530,42 @@ export function AuthModal() {
               </fieldset>
             ) : null}
 
+            {authModalTab === 'register' ? (
+              <label className="flex cursor-pointer items-start gap-3 text-sm leading-6">
+                <input
+                  type="checkbox"
+                  checked={acceptTerms}
+                  required
+                  onChange={(event) => {
+                    setAcceptTerms(event.target.checked);
+                    clearError();
+                  }}
+                  className="mt-1 size-4 shrink-0 accent-primary"
+                />
+                <span className="text-muted-foreground">
+                  Prihvatam{' '}
+                  <a
+                    href={TERMS_PATH}
+                    target="_blank"
+                    rel="noopener"
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    uslove korištenja
+                  </a>{' '}
+                  i{' '}
+                  <a
+                    href={PRIVACY_PATH}
+                    target="_blank"
+                    rel="noopener"
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    politiku privatnosti
+                  </a>
+                  .
+                </span>
+              </label>
+            ) : null}
+
             {error ? (
               <div
                 className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
@@ -552,11 +592,6 @@ export function AuthModal() {
                   ? 'Prijavi se'
                   : 'Kreiraj račun'}
             </button>
-
-            <p className="text-center text-xs leading-5 text-muted-foreground">
-              Nastavkom prihvataš pravila korištenja i potvrđuješ da ćeš
-              platformu koristiti odgovorno.
-            </p>
           </form>
         )}
       </div>

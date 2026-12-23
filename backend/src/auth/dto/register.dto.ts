@@ -1,6 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  Equals,
+  IsBoolean,
   IsByteLength,
   IsEmail,
   IsEnum,
@@ -39,4 +41,12 @@ export class RegisterDto {
   @ApiProperty({ enum: UserRole, enumName: 'UserRole' })
   @IsEnum(UserRole)
   role!: UserRole;
+
+  /** The user agrees to the terms of use and the privacy policy. Must be true. */
+  @IsBoolean()
+  @Equals(true, {
+    message:
+      'Za registraciju prihvati uslove korištenja i politiku privatnosti.',
+  })
+  acceptTerms!: boolean;
 }

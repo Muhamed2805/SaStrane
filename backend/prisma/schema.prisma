@@ -112,6 +112,11 @@ model User {
   isAdmin            Boolean           @default(false)
   // A suspended user cannot sign in. Suspending ends every session.
   suspendedAt        DateTime?
+  // When the user agreed to the terms of use and the privacy policy, and
+  // which version (src/auth/terms.ts). Null for accounts made before the
+  // terms existed.
+  termsAcceptedAt    DateTime?
+  termsVersion       String?
 
   emailVerificationCodeHash  String?
   emailVerificationExpiresAt DateTime?

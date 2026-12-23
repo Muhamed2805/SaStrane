@@ -1236,6 +1236,8 @@ export interface components {
             /** @description At least 8 characters and at most 72 bytes in UTF-8. */
             password: string;
             fullName: string;
+            /** @description The user agrees to the terms of use and the privacy policy. Must be true. */
+            acceptTerms: boolean;
         };
         RegistrationDto: {
             /** @description The normalized address the verification code was sent to. */

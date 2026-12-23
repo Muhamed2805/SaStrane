@@ -19,6 +19,7 @@ import { EmailService } from '../src/email/email.service.js';
 import { MessageEmailsService } from '../src/conversations/message-emails.service.js';
 import { ListingExpiryService } from '../src/listings/listing-expiry.service.js';
 import { ROTATION_GRACE_MS } from '../src/auth/sessions.service.js';
+import { TERMS_VERSION } from '../src/auth/terms.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { StorageService } from '../src/storage/storage.service.js';
 import { contractCheckedRequest } from './openapi-contract.js';
@@ -165,7 +166,26 @@ describe('App (e2e)', () => {
       password: PASSWORD,
       fullName: 'New User',
       role: 'BOTH',
+      acceptTerms: true,
     };
+
+    it('signs up only a user who accepts the terms, and records it', async () => {
+      for (const acceptTerms of [undefined, false, 'true']) {
+        const response = await http()
+          .post('/api/auth/register')
+          .send({ ...registration, acceptTerms })
+          .expect(400);
+        expect(JSON.stringify(response.body)).toContain('uslove korištenja');
+      }
+      expect(await prisma.user.count()).toBe(0);
+
+      await http().post('/api/auth/register').send(registration).expect(201);
+      const user = await prisma.user.findUniqueOrThrow({
+        where: { email: 'new.user@example.com' },
+      });
+      expect(user.termsVersion).toBe(TERMS_VERSION);
+      expect(user.termsAcceptedAt).toBeInstanceOf(Date);
+    });
 
     it('rejects unknown fields in a request body', async () => {
       await http()

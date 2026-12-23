@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { executorsApi } from '@/features/executors/api';
+import { PRIVACY_PATH, TERMS_PATH } from '@/features/legal/constants';
 import { listingsApi } from '@/features/listings/api';
 import {
   LISTING_CATEGORIES,
@@ -50,6 +51,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl('/'), changeFrequency: 'daily', priority: 1 },
     { url: absoluteUrl('/listings'), changeFrequency: 'hourly', priority: 0.9 },
     { url: absoluteUrl('/executors'), changeFrequency: 'daily', priority: 0.8 },
+    { url: absoluteUrl(TERMS_PATH), changeFrequency: 'yearly', priority: 0.2 },
+    {
+      url: absoluteUrl(PRIVACY_PATH),
+      changeFrequency: 'yearly',
+      priority: 0.2,
+    },
     // The list of each kind of job and of each place.
     ...LISTING_CATEGORIES.flatMap((category) => [
       {

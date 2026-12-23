@@ -30,6 +30,7 @@ import {
   SessionsService,
   type IssuedRefreshToken,
 } from './sessions.service.js';
+import { TERMS_VERSION } from './terms.js';
 
 export type AccessTokenPayload = {
   sub: string;
@@ -215,6 +216,10 @@ export class AuthService {
       ),
       emailVerificationSentAt: now,
       emailVerificationAttempts: 0,
+      // Proof of which terms this sign-up agreed to, and when. A repeated
+      // sign-up of an unconfirmed account agrees again.
+      termsAcceptedAt: now,
+      termsVersion: TERMS_VERSION,
     };
     const select = { id: true, email: true, fullName: true };
 

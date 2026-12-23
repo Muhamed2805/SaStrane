@@ -6297,13 +6297,18 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 100
+          },
+          "acceptTerms": {
+            "type": "boolean",
+            "description": "The user agrees to the terms of use and the privacy policy. Must be true."
           }
         },
         "required": [
           "role",
           "email",
           "password",
-          "fullName"
+          "fullName",
+          "acceptTerms"
         ]
       },
       "RegistrationDto": {

@@ -27,6 +27,7 @@ import { AuthService } from './auth.service.js';
 import { EmailService } from '../email/email.service.js';
 import { StorageService } from '../storage/storage.service.js';
 import { SessionsService, type SessionGrant } from './sessions.service.js';
+import { TERMS_VERSION } from './terms.js';
 
 // The service imports bcrypt's default export.
 vi.mock('bcrypt', () => {
@@ -198,6 +199,7 @@ describe('AuthService', () => {
         password: 'secure-password',
         fullName: 'Test User',
         role: UserRole.BOTH,
+        acceptTerms: true,
       });
 
       expect(userRepository.findUnique).toHaveBeenCalledWith({
@@ -231,6 +233,8 @@ describe('AuthService', () => {
           emailVerificationExpiresAt: new Date('2026-09-15T12:10:00.000Z'),
           emailVerificationSentAt: new Date('2026-09-15T12:00:00.000Z'),
           emailVerificationAttempts: 0,
+          termsAcceptedAt: new Date('2026-09-15T12:00:00.000Z'),
+          termsVersion: TERMS_VERSION,
         }),
       );
       const emailInput = emailService.sendVerificationCode.mock.calls[0][0];
@@ -262,6 +266,7 @@ describe('AuthService', () => {
           password: 'secure-password',
           fullName: 'Test User',
           role: UserRole.CLIENT,
+          acceptTerms: true,
         }),
       ).rejects.toThrow(ConflictException);
 
@@ -285,6 +290,7 @@ describe('AuthService', () => {
           password: 'secure-password',
           fullName: user.fullName,
           role: UserRole.BOTH,
+          acceptTerms: true,
         }),
       ).rejects.toThrow('email provider unavailable');
 
@@ -311,6 +317,7 @@ describe('AuthService', () => {
           password: 'owner-password',
           fullName: 'Pravi Vlasnik',
           role: UserRole.CLIENT,
+          acceptTerms: true,
         }),
       ).resolves.toMatchObject({ verificationRequired: true });
 
@@ -349,6 +356,7 @@ describe('AuthService', () => {
           password: 'other-password',
           fullName: 'Neko Drugi',
           role: UserRole.CLIENT,
+          acceptTerms: true,
         }),
       ).rejects.toMatchObject({ status: 429 });
 

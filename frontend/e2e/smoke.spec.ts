@@ -71,6 +71,32 @@ test.describe('authentication entry points', () => {
   });
 });
 
+test('links the terms of use and the privacy policy from the footer', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const legal = page.getByRole('navigation', { name: 'Pravne informacije' });
+
+  await legal.getByRole('link', { name: 'Uslovi korištenja' }).click();
+  await expect(page).toHaveURL(/\/uslovi$/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Uslovi korištenja' }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle(/Uslovi korištenja/);
+
+  await legal.getByRole('link', { name: 'Politika privatnosti' }).click();
+  await expect(page).toHaveURL(/\/privatnost$/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Politika privatnosti' }),
+  ).toBeVisible();
+  // The list of sections jumps to each section.
+  await page
+    .getByRole('navigation', { name: 'Sadržaj' })
+    .getByRole('link', { name: 'Kolačići' })
+    .click();
+  await expect(page).toHaveURL(/#kolacici$/);
+});
+
 test('loads the filtered listings catalog from the API', async ({ page }) => {
   const requests = await mockListingsApi(page);
 
